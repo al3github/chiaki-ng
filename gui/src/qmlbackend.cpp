@@ -1930,7 +1930,6 @@ void QmlBackend::updateControllers()
         controller_guids_to_update.insert(vidpid, existing_vidpid);
         connect(controller, &Controller::UpdatingControllerMapping, this, &QmlBackend::controllerMappingUpdate);
         connect(controller, &Controller::NewButtonMapping, this, &QmlBackend::controllerMappingChangeButton);
-        connect(controller, &Controller::NewComboButtonMapping, this, &QmlBackend::comboControllerButtonSelected);
         changed = true;
     }
     if (changed)
@@ -2079,24 +2078,10 @@ void QmlBackend::beginControllerMapping(bool reset_mapping)
     creatingControllerMapping(true);
 }
 
-void QmlBackend::beginComboRecording()
-{
-    ControllerManager::GetInstance()->setComboRecordingInProgress(true);
-    controller_mapping_in_progress = true;
-    combo_recording_in_progress = true;
-    qInfo() << "QmlBackend::beginComboRecording: combo recording started";
-}
-
 void QmlBackend::controllerMappingChangeButton(QString button)
 {
-    if(!controller_mapping_in_progress && !combo_recording_in_progress)
+    if(!controller_mapping_in_progress || !controller_mapping_controller)
         return;
-    if(!controller_mapping_controller && !combo_recording_in_progress)
-        return;
-    qInfo() << "QmlBackend::controllerMappingChangeButton: emitting button" << button
-            << "combo_recording_in_progress:" << combo_recording_in_progress
-            << "controller_mapping_in_progress:" << controller_mapping_in_progress
-            << "controller_mapping_controller:" << (controller_mapping_controller ? "valid" : "null");
     emit controllerMappingButtonSelected(std::move(button));
 }
 
@@ -2272,12 +2257,6 @@ void QmlBackend::controllerMappingReset()
 
 void QmlBackend::controllerMappingQuit()
 {
-    if(combo_recording_in_progress)
-    {
-        ControllerManager::GetInstance()->setComboRecordingInProgress(false);
-        combo_recording_in_progress = false;
-        qInfo() << "QmlBackend::controllerMappingQuit: combo recording stopped";
-    }
     if(controller_mapping_in_progress && controller_mapping_controller)
         controller_mapping_controller->IsUpdatingMappingButton(false);
     else
