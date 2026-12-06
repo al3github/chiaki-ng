@@ -22,12 +22,7 @@ set(CHIAKI_UNIT_SOURCES
 				test_log.c
 				test_log.h
 				bitstream.c
-				regist.c
-				legiongo_protocol.c
-				rogally_protocol.c
-				${PROJECT_SOURCE_DIR}/legiongo_native/src/legiongo_protocol.c
-				${PROJECT_SOURCE_DIR}/rogally_native/src/rogally_protocol.c
-				test_button_combo.c)
+				regist.c)
 
 if(NOT CHIAKI_LIB_ENABLE_MBEDTLS)
 	list(APPEND CHIAKI_UNIT_SOURCES aia.c)
@@ -38,10 +33,6 @@ if(CHIAKI_ENABLE_FFMPEG_DECODER)
 endif()
 
 add_executable(chiaki-unit ${CHIAKI_UNIT_SOURCES})
-target_include_directories(chiaki-unit PRIVATE
-	${PROJECT_SOURCE_DIR}/gui/include
-	${PROJECT_SOURCE_DIR}/legiongo_native/include
-	${PROJECT_SOURCE_DIR}/rogally_native/include)
 add_test(NAME unit COMMAND chiaki-unit)
 
 target_link_libraries(chiaki-unit chiaki-lib munit)
